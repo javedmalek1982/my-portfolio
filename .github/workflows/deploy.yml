@@ -1,0 +1,42 @@
+
+# Name displayed in the Actions tab on GitHub
+name: Deploy to GitHub Pages
+
+# Run this workflow every time code is pushed to the main branch
+on:
+  push:
+    branches:
+      - main
+
+# Grant the workflow permission to read code and deploy to Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Define the deployment job
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Download your repository code onto the cloud server
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      # Prepare GitHub Pages for deployment
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      # Package your site files into a deployable artifact
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: '.'
+
+      # Deploy the artifact to GitHub Pages
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
